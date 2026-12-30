@@ -14,6 +14,12 @@ Follow BUILDING.md for toolchain/SDK prerequisites. On macOS the target compiler
 2. Build with ./build.sh and run tests/run_tests.sh. Review new regression entries; use GOLDEN_UPDATE=1 only after audition and review, and never accept changed existing audio hashes blindly. Review CPU budgets, levels and memory. Regenerate preset trims using upstream tools/level_presets.py and repeat regression tests after intended changes.
 3. Verify original factory preset IDs and favorites, MIDI bank addressing, existing projects/backups, editor, and UI layout on hardware.
 4. Before flashing: export a complete SLOOP backup, retain a known-good release package and review upstream recovery instructions. Use a local installer for an experimental build, not the upstream public installer. No experimental binaries should be distributed before these gates.
-5. Remaining scope: original drum kits, starter patterns, industrial color/theme and performance macros. Preserve compatibility and original credits.
+5. Remaining scope: factory kit integration without renumbering saved kits, starter patterns, industrial color/theme and performance macros. Preserve compatibility and original credits.
 
 No hardware-ready release yet.
+
+## Build 0002 — IGNITION / MACHINE
+- Original editable BODY 87 and DIRTY BR drum kits in `black-factory/kits/`. Import using the existing SLOOP web editor Drum Synth page into a backed-up SYN slot, then store and use the kit. No custom firmware needed for this step.
+- `node tools/gen_black_factory_kits.mjs` regenerates both files deterministically and validates all 32 22-byte voices. Committed JSON matches generator output. This is structural validation, not audio or CPU validation.
+- Factory integration deferred because changing DS_NKITS moves DRUM_USR, DRUM_PAIR and DRUM_SYN, breaking numeric project IDs without migration.
+- Added a GitHub Actions host/wasm workflow; actual execution must be confirmed. This is not a target firmware build.
