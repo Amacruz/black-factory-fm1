@@ -156,6 +156,15 @@ static const preset_t ANALOG_PRESETS[] = {
      XP(P_LD_PIT + 1, 1, P_LRATE + 1, 80, P_LFADE + 1, 60, P_GLIDE + 1, 30)},
     {"SAW BASS", {0, 6, 64, 0, 52, 30, 40, 64}, {0, 60, 60, 20}, 30, 1, FX(8, 0, 0, 4), XP(P_TRANS + 1, -24)},
     {"SINE PAD", {3, 10, 64, 4, 90, 0, 0, 32}, {80, 90, 118, 90}, 0, 0, FX(0, 60, 20, 65)},
+    /* BLACK FACTORY: original industrial voices, append-only for stored preset IDs. */
+    {"BODY HAMMER", {0, 4, 30, 0, 42, 70, 70, 60}, {0, 52, 40, 20}, 48, 1, FX(24, 0, 0, 3), XP(P_TRANS + 1, -12)},
+    {"STEEL PULSE", {1, 3, 26, 0, 65, 54, 55, 64}, {0, 47, 53, 18}, 28, 1, FX(18, 0, 0, 4), XP(P_TRANS + 1, -12)},
+    {"ACID RITUAL", {0, 0, 0, 0, 31, 103, 67, 64}, {0, 58, 24, 18}, 54, 1, FX(25, 0, 12, 8), XP(P_TRANS + 1, -12)},
+    {"CULT DISCO", {1, 7, 48, 0, 55, 35, 27, 64}, {0, 65, 60, 25}, 33, 1, FX(8, 8, 0, 7), XP(P_TRANS + 1, -12)},
+    {"COLD STRINGS", {0, 19, 65, 3, 42, 12, 12, 32}, {54, 84, 110, 77}, 12, 0, FX(0, 39, 12, 48)},
+    {"FACTORY HORN", {0, 12, 45, 7, 59, 43, 66, 55}, {3, 55, 90, 35}, 24, 0, FX(20, 0, 16, 28)},
+    {"NIGHT SIREN", {4, 9, 41, 4, 79, 56, 52, 64}, {9, 74, 95, 45}, 18, 1, FX(12, 8, 34, 30)},
+    {"DEAD SIGNAL", {1, 21, 61, 35, 48, 75, 72, 22}, {32, 90, 110, 77}, -22, 0, FX(23, 20, 31, 40)},
 };
 
 /* (after Clipper 1.2) UNISON (voice.c unison_spread): both oscillators moved by r (Q32) of a turn of the note,
