@@ -762,6 +762,23 @@ static const struct { uint8_t kind, e; const char *name; } BANK[] = {
     {BK_FX, ENGI_SLICE, "BREAK 16"}, {BK_FX, ENGI_SLICE, "CHOP 8"}, {BK_FX, ENGI_SLICE, "REVERSE"},
     {BK_FX, ENGI_SLICE, "USR SLICE"},
 #endif
+    /* BLACK FACTORY: preserve all existing factory bank indices. */
+    {BK_BASS, 0, "BODY HAMMER"},
+    {BK_BASS, 0, "STEEL PULSE"},
+    {BK_BASS, 0, "ACID RITUAL"},
+    {BK_BASS, 0, "CULT DISCO"},
+    {BK_PAD, 0, "COLD STRINGS"},
+    {BK_STAB, 0, "FACTORY HORN"},
+    {BK_LEAD, 0, "NIGHT SIREN"},
+    {BK_FX, 0, "DEAD SIGNAL"},
+    {BK_BASS, 1, "CHROME BASS"},
+    {BK_KEYS, 1, "BROKEN DX"},
+    {BK_PLUCK, 1, "STEEL HIT"},
+    {BK_KEYS, 1, "NOIR KEYS"},
+    {BK_PLUCK, 1, "RUSTED BELL"},
+    {BK_STAB, 1, "MACHINE STAB"},
+    {BK_FX, 1, "GHOST RADIO"},
+    {BK_LEAD, 1, "COLD CIRCUIT"},
 };
 #define NBANK (sizeof BANK / sizeof BANK[0])
 static uint8_t bank_pi[NBANK];                       /* the preset index of each entry in its engine */
