@@ -25,3 +25,15 @@ jobs:
         run: python3 tools/build_preview.py
       - name: Native and WASM parity
         run: sh tests/run_preview_tests.sh
+      - name: Render every BLACK FACTORY sound
+        run: |
+          clang -O2 -w -Ibuild/gen -Ifirmware/src tests/hostsim.c -o build/host/black_factory_hostsim -lm -pthread
+          node tests/black_factory_audio.mjs
+      - name: Publish audition WAV files and measurements
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: black-factory-audition
+          path: build/black-factory-audio/
+          if-no-files-found: warn
+          retention-days: 14
