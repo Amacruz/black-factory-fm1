@@ -23,3 +23,12 @@ No hardware-ready release yet.
 - `node tools/gen_black_factory_kits.mjs` regenerates both files deterministically and validates all 32 22-byte voices. Committed JSON matches generator output. This is structural validation, not audio or CPU validation.
 - Factory integration deferred because changing DS_NKITS moves DRUM_USR, DRUM_PAIR and DRUM_SYN, breaking numeric project IDs without migration.
 - Added a GitHub Actions host/wasm workflow; actual execution must be confirmed. This is not a target firmware build.
+
+## Build 0003 — MACHINE validation
+- Runs 7 and 8 passed native/browser parity and 48 original sound renders. All measured signals were non-silent, finite, bounded, with zero clipped samples in the test renders. Drum auditions isolate the voice on the kick pad; this is not a test of every physical pad mapping. DIRTY BR hats are quiet relative to the kick; level matching and subjective audition remain open.
+- Audition artifact: https://github.com/Amacruz/black-factory-fm1/actions/runs/52853835200/artifacts/18282979344 (expires January 13, 2027).
+
+## Build 0004 — CONTROL
+- Four original one-bar grooves with three synth tracks and a drum track; source at black-factory/patterns/patterns.json.
+- Generator makes sixteen single-track standard MIDI files (straight sixteenth-note grid, tempo meta event; swing is in the JSON/native demo, not baked into MIDI), plus native fixture data. Preset names, levels and kit selection are not encoded in the MIDI. The host renderer repeats each groove for four bars using the actual sequencer.
+- CI generates and uploads pattern files and WAV demos. Await successful run and audition before calling this validated. These are not on-device factory pattern selectors or automatic writes to saved projects.
