@@ -37,3 +37,20 @@ jobs:
           path: build/black-factory-audio/
           if-no-files-found: warn
           retention-days: 14
+      - name: Generate CONTROL patterns and MIDI
+        run: node tools/gen_black_factory_patterns.mjs
+      - name: Render four original grooves
+        run: |
+          clang -O2 -w -Ibuild/gen -Ifirmware/src tests/black_factory_patterns.c -o build/host/black_factory_patterns -lm -pthread
+          set -o pipefail
+          for pair in 0:body-control 1:concrete-break 2:cult-disco 3:dead-channel; do
+            build/host/black_factory_patterns "${pair%:*}" "build/black-factory-patterns/${pair#*:}.wav"
+          done | tee build/black-factory-patterns/render-report.txt
+      - name: Publish CONTROL audition and MIDI files
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: black-factory-control
+          path: build/black-factory-patterns/
+          if-no-files-found: warn
+          retention-days: 14
