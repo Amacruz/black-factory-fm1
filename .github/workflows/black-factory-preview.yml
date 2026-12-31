@@ -54,3 +54,18 @@ jobs:
           path: build/black-factory-patterns/
           if-no-files-found: warn
           retention-days: 14
+      - name: Render extended musical arrangements
+        run: |
+          mkdir -p build/black-factory-arrangements
+          set -o pipefail
+          for pair in 0:body-control 1:concrete-break 2:cult-disco 3:dead-channel; do
+            build/host/black_factory_patterns "${pair%:*}" "build/black-factory-arrangements/${pair#*:}.wav" --arranged
+          done | tee build/black-factory-arrangements/render-report.txt
+      - name: Publish extended musical arrangements
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: black-factory-extended-demos
+          path: build/black-factory-arrangements/
+          if-no-files-found: warn
+          retention-days: 14
