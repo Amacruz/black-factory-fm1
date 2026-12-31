@@ -1,0 +1,71 @@
+name: BLACK FACTORY preview checks
+on:
+  push:
+    branches: ['black-factory/**']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install host tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang lld ffmpeg
+      - name: Check original drum kits
+        run: |
+          node tools/gen_black_factory_kits.mjs
+          git diff --exit-code -- black-factory/kits
+      - name: Build actual firmware DSP for browser
+        run: python3 tools/build_preview.py
+      - name: Native and WASM parity
+        run: sh tests/run_preview_tests.sh
+      - name: Render every BLACK FACTORY sound
+        run: |
+          clang -O2 -w -Ibuild/gen -Ifirmware/src tests/hostsim.c -o build/host/black_factory_hostsim -lm -pthread
+          node tests/black_factory_audio.mjs
+      - name: Publish audition WAV files and measurements
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: black-factory-audition
+          path: build/black-factory-audio/
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Generate CONTROL patterns and MIDI
+        run: node tools/gen_black_factory_patterns.mjs
+      - name: Render four original grooves
+        run: |
+          clang -O2 -w -Ibuild/gen -Ifirmware/src tests/black_factory_patterns.c -o build/host/black_factory_patterns -lm -pthread
+          set -o pipefail
+          for pair in 0:body-control 1:concrete-break 2:cult-disco 3:dead-channel; do
+            build/host/black_factory_patterns "${pair%:*}" "build/black-factory-patterns/${pair#*:}.wav"
+          done | tee build/black-factory-patterns/render-report.txt
+      - name: Publish CONTROL audition and MIDI files
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: black-factory-control
+          path: build/black-factory-patterns/
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Render extended musical arrangements
+        run: |
+          mkdir -p build/black-factory-arrangements
+          set -o pipefail
+          for pair in 0:body-control 1:concrete-break 2:cult-disco 3:dead-channel; do
+            build/host/black_factory_patterns "${pair%:*}" "build/black-factory-arrangements/${pair#*:}.wav" --arranged
+          done | tee build/black-factory-arrangements/render-report.txt
+      - name: Publish extended musical arrangements
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: black-factory-extended-demos
+          path: build/black-factory-arrangements/
+          if-no-files-found: warn
+          retention-days: 14

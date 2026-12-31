@@ -140,6 +140,15 @@ static const preset_t DIGITAL_PRESETS[] = {
     {"TUBE BELL", {4, 6, 1, 13, 50, 90, 0, 0}, {0, 100, 0, 90}, 0, 0, FX(0, 10, 25, 50)},
     {"FM PLUCK", {4, 2, 1, 3, 70, 15, 0, 0}, {0, 78, 0, 54}, 0, 0, FX(0, 10, 28, 30)},
     {"FM GRAND", {4, 1, 2, 12, 60, 40, 10, 0}, {0, 90, 20, 60}, 0, 0, FX(0, 20, 14, 30)},
+    /* BLACK FACTORY: original industrial voices, append-only for stored preset IDs. */
+    {"CHROME BASS", {0, 1, 2, 1, 79, 38, 30, 0}, {0, 56, 62, 19}, 0, 1, FX(16, 0, 0, 3), XP(P_TRANS + 1, -12)},
+    {"BROKEN DX", {3, 2, 5, 9, 110, 42, 75, 0}, {0, 64, 42, 27}, 0, 0, FX(23, 0, 14, 16)},
+    {"STEEL HIT", {4, 8, 5, 12, 107, 29, 46, 0}, {0, 58, 0, 39}, 0, 0, FX(13, 0, 9, 22)},
+    {"NOIR KEYS", {4, 1, 2, 7, 47, 33, 11, 0}, {0, 81, 35, 50}, 0, 0, FX(6, 12, 15, 25)},
+    {"RUSTED BELL", {4, 6, 3, 13, 92, 60, 35, 0}, {0, 86, 0, 73}, 0, 0, FX(14, 4, 20, 35)},
+    {"MACHINE STAB", {2, 1, 4, 6, 97, 30, 52, 0}, {0, 46, 38, 24}, 0, 0, FX(20, 0, 8, 13)},
+    {"GHOST RADIO", {6, 7, 9, 12, 92, 99, 65, 0}, {48, 95, 100, 75}, 0, 0, FX(8, 15, 38, 42)},
+    {"COLD CIRCUIT", {1, 2, 3, 4, 63, 72, 25, 0}, {14, 77, 92, 42}, 0, 1, FX(10, 8, 18, 25)},
 };
 
 /* (after Clipper 1.2) UNISON (voice.c unison_spread): the four operators moved together by r (Q32) of a turn of

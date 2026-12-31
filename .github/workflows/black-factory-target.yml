@@ -1,0 +1,69 @@
+name: BLACK FACTORY target build
+on:
+  push:
+    branches: ['black-factory/**']
+    paths:
+      - '.github/workflows/black-factory-target.yml'
+      - 'firmware/**'
+      - 'tools/**'
+      - 'tests/**'
+      - 'build.sh'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: black-factory-target-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  target:
+    name: Target / ${{ matrix.variant }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [upstream-baseline, candidate]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.variant == 'upstream-baseline' && 'bac9c05ea7627449405aa10e48da21d75b6c8c56' || github.sha }}
+          persist-credentials: false
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential clang lld python3-pil ffmpeg valgrind xz-utils
+          python3 -c 'import PIL'
+      - name: Install upstream JieLi toolchain
+        run: |
+          sh tools/get_toolchain.sh
+          test -x "$HOME/.jieli/toolchain/pi32v2/bin/clang"
+          "$HOME/.jieli/toolchain/pi32v2/bin/clang" --version
+      - name: Fetch tested AC79 SDK and verify required binaries
+        run: |
+          git clone --depth 1 --branch AC79NN_SDK_V1.2.1_2023-12-13 https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK.git "$HOME/fw-AC79_AIoT_SDK"
+          cd "$HOME/fw-AC79_AIoT_SDK/cpu/wl82/tools"
+          sha256sum --check <<'HASHES'
+          4e3b4c220dc96641cb5a723f41e68ce41d5261ae9434bb33fbd7f2c59976ded4  uboot.boot
+          276579954f076886a6a7694f65dc71c034a63a2c204b76749065c0ac7b010d1b  cfg_tool.bin
+          41167491bffed4651750719c973d2758adeb9021a5670d02d6a53c85ed80ea7d  cfg/eq_cfg_hw.bin
+          HASHES
+      - name: Compile physical FM-1 target (no device connected)
+        run: |
+          mkdir -p build/black-factory-target-report
+          git rev-parse HEAD > build/black-factory-target-report/source-commit.txt
+          set -o pipefail
+          sh build.sh 2>&1 | tee build/black-factory-target-report/build.log
+          sha256sum build/felucca.bin build/loader/ota.bin build/felucca.fwsc > build/black-factory-target-report/sha256.txt
+          wc -c build/felucca.bin build/loader/ota.bin build/felucca.fwsc > build/black-factory-target-report/sizes.txt
+      - name: Full host, storage, loader, UI and regression suite
+        run: |
+          set -o pipefail
+          sh tests/run_tests.sh 2>&1 | tee build/black-factory-target-report/test.log
+      - name: Upload diagnostics only (not installable firmware)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: black-factory-target-${{ matrix.variant }}-report
+          path: build/black-factory-target-report/
+          if-no-files-found: warn
+          retention-days: 14
