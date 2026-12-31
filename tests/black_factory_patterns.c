@@ -9,7 +9,9 @@
 
 int main(int argc, char **argv)
 {
-    if (argc != 3) return 2;
+    if (argc != 3 && argc != 4) return 2;
+    const int arranged = argc == 4 && !strcmp(argv[3], "--arranged");
+    if (argc == 4 && !arranged) return 2;
     char *end;
     unsigned long index = strtoul(argv[1], &end, 10);
     if (*end || index >= sizeof BF_PATTERNS / sizeof BF_PATTERNS[0]) return 2;
@@ -43,15 +45,51 @@ int main(int argc, char **argv)
         for (uint32_t l = 0; l < 16; l++)
             if (p->drum[i] & (1u<<l))
                 dstep_set(&TDRUM->dstep[i],l,i%4==0 ? LV_HARD : LV_NORM,0);
-    uint32_t frames = (FS * 60u * 4u * 4u / p->bpm / CTL) * CTL;
+    /* 32 bars: test the instruments in an evolving musical context.
+     * Host-only automation, using the same levels, filters and drum steps a live player can edit. */
+    const uint32_t bars = arranged ? 32u : 4u;
+    uint32_t frames = (uint32_t)(((uint64_t)FS * 60u * 4u * bars / p->bpm / CTL) * CTL);
     FILE *w = fopen(argv[2],"wb");
     if (!w) return 2;
     wav_hdr(w,frames);
     transport_req = 1;
     uint32_t clips=0,peak=0;
     uint64_t energy=0;
+    uint32_t previous_bar = 0xFFFFFFFFu;
     for(uint32_t f=0; f<frames; f+=CTL) {
         int32_t o[2*CTL];
+        if (arranged) {
+            const uint32_t bar = (uint32_t)((uint64_t)f * p->bpm / ((uint64_t)FS * 240u));
+            if (bar != previous_bar) {
+                previous_bar = bar;
+                /* 1-4 machinery, 5-8 bass, 9-16 full groove,
+                 * 17-20 breakdown, 21-28 return, 29-32 stripped outro. */
+                const uint32_t active = bar < 4 ? 0u : bar < 8 ? 1u :
+                    bar < 16 ? 7u : bar < 20 ? 6u : bar < 28 ? 7u :
+                    bar < 30 ? 1u : 0u;
+                for (uint32_t k=0;k<3;k++)
+                    trk[k].p[P_LEVEL] = (active & (1u<<k)) ? p->track[k].level : 0;
+                song.g[G_DRLVL] = bar >= 16 && bar < 18 ? 0 : bar >= 18 && bar < 20 ? 60 : 90;
+                /* A recurring turnaround adds a metallic pickup and a snare variation.
+                 * Restore the source pattern each bar, so no accumulated edits. */
+                for(uint32_t i=0;i<16;i++) {
+                    memset(&TDRUM->dstep[i],0,sizeof TDRUM->dstep[i]);
+                    for(uint32_t l=0;l<16;l++)
+                        if(p->drum[i] & (1u<<l))
+                            dstep_set(&TDRUM->dstep[i],l,i%4==0 ? LV_HARD : LV_NORM,0);
+                }
+                if (bar%4==3 && bar<28 && bar!=15 && bar!=19) {
+                    dstep_set(&TDRUM->dstep[14],7,LV_SOFT,0);
+                    dstep_set(&TDRUM->dstep[15],2,LV_HARD,0);
+                }
+                printf("%s arrangement bar %u: active synths=0x%x drums=%d\n",
+                    p->name,bar+1,active,song.g[G_DRLVL]);
+            }
+            /* Negative track filter values darken the bass in the build-up;
+             * after the breakdown sweep back toward its original sound. */
+            trk[0].p[P_TFLT] = bar>=4 && bar<8 ? (int16_t)(-28+7*(int32_t)(bar-4)) :
+                bar>=20 && bar<24 ? (int16_t)(-22+7*(int32_t)(bar-20)) : 0;
+        }
         mix_block(o,CTL);
         for(uint32_t i=0; i<2*CTL; i+=2) {
             for(uint32_t c=0; c<2; c++) {
